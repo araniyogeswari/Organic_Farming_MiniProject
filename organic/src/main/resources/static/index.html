@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arani Yogeswari — Organic Harvest &amp; Inventory Hub</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23235d3a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>.hidden { display: none !important; }</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </div>
+        <div>
+          <h1>Arani Yogeswari</h1>
+          <p class="subtitle">Organic Produce, Harvest Freshness &amp; Stock Operations</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <form id="lookupForm" class="lookup-form" title="Fetch a single product directly by ID">
+          <input
+            type="number"
+            id="lookupIdInput"
+            min="1"
+            step="1"
+            placeholder="Lookup ID…"
+            aria-label="Lookup product by ID"
+          />
+          <button type="submit" class="btn btn-ghost btn-sm">Find</button>
+        </form>
+
+        <button type="button" id="refreshBtn" class="btn btn-secondary" title="Reload products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          Refresh
+        </button>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-secondary btn-icon-only" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button type="button" id="addProductBtn" class="btn btn-primary" title="Add new organic product">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add Product
+        </button>
+      </div>
+    </header>
+
+    <!-- Low Stock Alert Strip -->
+    <div id="lowStockBanner" class="banner banner-warn hidden" role="status">
+      <div class="banner-copy">
+        <span class="warn-dot" aria-hidden="true"></span>
+        <span id="lowStockBannerText">Some available products are running low on stock.</span>
+      </div>
+      <div class="banner-actions">
+        <button type="button" id="filterLowStockBtn" class="btn btn-sm btn-secondary">Show Low Stock</button>
+        <button type="button" id="dismissLowStockBtn" class="icon-btn-sm" aria-label="Dismiss alert">&times;</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Inventory summary">
+      <button type="button" class="kpi-card kpi-clickable" id="kpiCardTotal" title="Show all products">
+        <span class="kpi-label">Total Products</span>
+        <strong class="kpi-value" id="kpiTotal">—</strong>
+        <span class="kpi-meta" id="kpiCategories">0 categories</span>
+      </button>
+      <button type="button" class="kpi-card kpi-clickable" id="kpiCardAvailable" title="Filter available products">
+        <span class="kpi-label">Available Now</span>
+        <strong class="kpi-value kpi-green" id="kpiAvailable">—</strong>
+        <span class="kpi-meta" id="kpiUnavailable">0 unavailable</span>
+      </button>
+      <button type="button" class="kpi-card kpi-clickable" id="kpiCardLowStock" title="Filter low-stock products (<= 10 kg)">
+        <span class="kpi-label">Total Stock</span>
+        <strong class="kpi-value" id="kpiStock">—</strong>
+        <span class="kpi-meta" id="kpiLowStockMeta">0 low stock</span>
+      </button>
+      <article class="kpi-card">
+        <span class="kpi-label">Inventory Value</span>
+        <strong class="kpi-value" id="kpiValue">—</strong>
+        <span class="kpi-meta" id="kpiAvgPrice">Avg — / kg</span>
+      </article>
+    </section>
+
+    <!-- Category Quick Chips -->
+    <section id="categoryStrip" class="category-strip hidden" aria-label="Quick category filter">
+      <div class="category-strip-label">Categories:</div>
+      <div id="categoryChips" class="category-chips"></div>
+    </section>
+
+    <!-- Filter & View Toolbar -->
+    <section class="toolbar" aria-label="Filter and sort products">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search name, code, ID, category, or method…"
+          aria-label="Search products"
+        />
+      </div>
+
+      <div class="filter-controls">
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="">All Categories</option>
+        </select>
+
+        <select id="methodFilter" aria-label="Filter by farming method">
+          <option value="">All Methods</option>
+        </select>
+
+        <select id="availabilityFilter" aria-label="Filter by availability">
+          <option value="">All Status</option>
+          <option value="true">Available</option>
+          <option value="false">Unavailable</option>
+          <option value="low">Low Stock (&le; 10 kg)</option>
+        </select>
+
+        <select id="sortBy" aria-label="Sort products">
+          <option value="productId-asc">ID (Low &rarr; High)</option>
+          <option value="productId-desc">ID (High &rarr; Low)</option>
+          <option value="productName-asc">Name (A &rarr; Z)</option>
+          <option value="productName-desc">Name (Z &rarr; A)</option>
+          <option value="pricePerKg-asc">Price (Low &rarr; High)</option>
+          <option value="pricePerKg-desc">Price (High &rarr; Low)</option>
+          <option value="availableQuantity-asc">Stock (Low &rarr; High)</option>
+          <option value="availableQuantity-desc">Stock (High &rarr; Low)</option>
+          <option value="harvestDate-desc">Harvest (Newest)</option>
+          <option value="harvestDate-asc">Harvest (Oldest)</option>
+        </select>
+
+        <button type="button" id="clearFiltersBtn" class="btn btn-ghost btn-sm hidden">Clear</button>
+
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button type="button" id="tableViewBtn" class="view-btn active" title="Table view" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+          </button>
+          <button type="button" id="gridViewBtn" class="view-btn" title="Card grid view" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+            </svg>
+          </button>
+          <button type="button" id="insightsViewBtn" class="view-btn" title="Analytics &amp; Stock Insights" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results & Bulk Bar -->
+    <div class="results-bar">
+      <div class="results-left">
+        <span id="resultsCount">Loading products…</span>
+        <span id="filteredSummary" class="filtered-summary"></span>
+      </div>
+    </div>
+
+    <!-- Bulk Selection Bar -->
+    <div id="bulkActionBar" class="bulk-bar hidden" role="region" aria-label="Bulk actions">
+      <div class="bulk-info">
+        <strong id="bulkCount">0</strong> selected
+        <button type="button" id="bulkClearBtn" class="btn btn-ghost btn-sm">Deselect</button>
+      </div>
+      <div class="bulk-buttons">
+        <button type="button" id="bulkMarkAvailableBtn" class="btn btn-sm btn-secondary">Mark Available</button>
+        <button type="button" id="bulkMarkUnavailableBtn" class="btn btn-sm btn-secondary">Mark Unavailable</button>
+        <button type="button" id="bulkDeleteBtn" class="btn btn-sm btn-danger-outline">Delete Selected</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="mainContent">
+      <!-- Loading State -->
+      <div id="loadingState" class="state-box">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Fetching organic inventory…</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="state-box hidden">
+        <div class="empty-icon" aria-hidden="true">🌱</div>
+        <h2 id="emptyTitle">No organic products yet</h2>
+        <p id="emptyDesc">Add your first organic harvest item to start tracking stock, pricing, and farming methods.</p>
+        <div class="empty-actions">
+          <button type="button" id="emptyAddBtn" class="btn btn-primary">Add Product</button>
+          <button type="button" id="emptyClearBtn" class="btn btn-secondary hidden">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- Table View -->
+      <div id="tableView" class="table-wrap hidden">
+        <table class="product-table">
+          <thead>
+            <tr>
+              <th class="check-col">
+                <input type="checkbox" id="selectAllCheckbox" aria-label="Select all visible products" />
+              </th>
+              <th class="sortable" data-sort="productId">ID <span class="sort-ind"></span></th>
+              <th>Code</th>
+              <th class="sortable" data-sort="productName">Product <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="productCategory">Category <span class="sort-ind"></span></th>
+              <th>Farming Method</th>
+              <th class="num sortable" data-sort="pricePerKg">Price / kg <span class="sort-ind"></span></th>
+              <th class="num sortable" data-sort="availableQuantity">Stock (kg) <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="harvestDate">Harvest <span class="sort-ind"></span></th>
+              <th>Status</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Grid View -->
+      <div id="gridView" class="product-grid hidden"></div>
+
+      <!-- Insights / Analytics View -->
+      <section id="insightsView" class="insights-view hidden" aria-label="Inventory Analytics"></section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div id="productModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Add Organic Product</h2>
+          <p class="modal-subtitle" id="modalSubtitle">Enter produce details to save to the catalog.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="productForm" novalidate>
+        <div id="formErrorBanner" class="banner banner-error hidden" role="alert"></div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="productId">Product ID <span class="req">*</span></label>
+            <input type="number" id="productId" name="productId" min="1" step="1" required placeholder="e.g. 101" />
+            <small class="hint" id="productIdHint">Unique numeric ID (required by database)</small>
+          </div>
+
+          <div class="form-field">
+            <label for="productCode">Product Code <span class="req">*</span></label>
+            <div class="input-with-btn">
+              <input type="text" id="productCode" name="productCode" required maxlength="64" placeholder="e.g. ORG-101" />
+              <button type="button" id="genCodeBtn" class="btn btn-ghost btn-sm" title="Generate code">Auto</button>
+            </div>
+            <small class="hint">Must be unique across all products</small>
+          </div>
+
+          <div class="form-field form-span-2">
+            <label for="productName">Product Name <span class="req">*</span></label>
+            <input type="text" id="productName" name="productName" required maxlength="120" placeholder="e.g. Heirloom Roma Tomatoes" />
+          </div>
+
+          <div class="form-field">
+            <label for="productCategory">Category <span class="req">*</span></label>
+            <input type="text" id="productCategory" name="productCategory" list="categorySuggestions" required placeholder="e.g. Vegetables" />
+            <datalist id="categorySuggestions">
+              <option value="Vegetables"></option>
+              <option value="Fruits"></option>
+              <option value="Grains &amp; Pulses"></option>
+              <option value="Herbs &amp; Spices"></option>
+              <option value="Dairy &amp; Honey"></option>
+              <option value="Oils &amp; Seeds"></option>
+            </datalist>
+          </div>
+
+          <div class="form-field">
+            <label for="farmingMethod">Farming Method <span class="req">*</span></label>
+            <input type="text" id="farmingMethod" name="farmingMethod" list="methodSuggestions" required placeholder="e.g. Certified Organic" />
+            <datalist id="methodSuggestions">
+              <option value="Certified Organic"></option>
+              <option value="Biodynamic"></option>
+              <option value="Regenerative"></option>
+              <option value="Permaculture"></option>
+              <option value="Hydroponic Organic"></option>
+              <option value="Natural Farming"></option>
+            </datalist>
+          </div>
+
+          <div class="form-field">
+            <label for="pricePerKg">Price per kg (&#8377;) <span class="req">*</span></label>
+            <input type="number" id="pricePerKg" name="pricePerKg" min="0" step="0.01" required placeholder="0.00" />
+          </div>
+
+          <div class="form-field">
+            <label for="availableQuantity">Available Quantity (kg) <span class="req">*</span></label>
+            <input type="number" id="availableQuantity" name="availableQuantity" min="0" step="0.01" required placeholder="0.00" />
+          </div>
+
+          <div class="form-field">
+            <label for="harvestDate">Harvest Date <span class="req">*</span></label>
+            <div class="input-with-btn">
+              <input type="date" id="harvestDate" name="harvestDate" required />
+              <button type="button" id="todayDateBtn" class="btn btn-ghost btn-sm" title="Set to today">Today</button>
+            </div>
+          </div>
+
+          <div class="form-field toggle-field">
+            <label for="isAvailable">Availability</label>
+            <label class="switch-row">
+              <input type="checkbox" id="isAvailable" name="isAvailable" checked />
+              <span class="switch-slider" aria-hidden="true"></span>
+              <span class="switch-label" id="isAvailableLabel">Available for order</span>
+            </label>
+          </div>
+
+          <div class="form-span-2 live-valuation">
+            <span>Estimated Stock Valuation</span>
+            <strong id="liveValuationValue">&#8377;0.00</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="saveProductBtn" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="detailModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="code-badge" id="detailCode">—</span>
+          <h2 id="detailTitle">Product Details</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeDetailBtn" aria-label="Close details">&times;</button>
+      </div>
+      <div id="detailBody" class="detail-body"></div>
+      <div class="detail-quick-restock">
+        <span>Quick Stock Adjust:</span>
+        <div class="restock-btns">
+          <button type="button" class="btn btn-sm btn-secondary" data-detail-delta="-5">-5 kg</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-detail-delta="-1">-1 kg</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-detail-delta="5">+5 kg</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-detail-delta="10">+10 kg</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="detailDeleteBtn" class="btn btn-danger-outline">Delete</button>
+        <button type="button" id="detailDuplicateBtn" class="btn btn-ghost">Duplicate</button>
+        <div class="spacer"></div>
+        <button type="button" id="detailCloseFooterBtn" class="btn btn-secondary">Close</button>
+        <button type="button" id="detailEditBtn" class="btn btn-primary">Edit Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal modal-xs">
+      <div class="modal-header">
+        <h2 id="deleteTitle">Delete Product?</h2>
+        <button type="button" class="icon-btn" id="closeDeleteBtn" aria-label="Close">&times;</button>
+      </div>
+      <p class="delete-copy">
+        Are you sure you want to remove <strong id="deleteProductName">this product</strong>
+        (<span id="deleteProductMeta"></span>)? This action cannot be undone.
+      </p>
+      <div class="modal-footer">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
