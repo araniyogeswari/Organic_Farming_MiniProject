@@ -1,7 +1,2 @@
 ﻿# Organic_Farming_MiniProject
  <img width="1920" height="1080" alt="Screenshot 2026-12-05 114244" src="https://github.com/user-attachments/assets/321d938b-a3c0-4af8-8b9e-8db08ee937d5" />
-<img width="1920" height="1080" alt="Screenshot 2026-12-05 114304" src="https://github.com/user-attachments/assets/3d99aa76-d83d-43f2-8f8b-57b69aabed10" />
-<img width="1920" height="1080" alt="Screenshot 2026-12-05 114503" src="https://github.com/user-attachments/assets/00690403-e1fd-47df-b3df-6af90422cbb0" />
-<img width="1920" height="1080" alt="Screenshot 2026-12-05 114549" src="https://github.com/user-attachments/assets/a83f7aa6-a82f-48f0-8363-c34b35fe2aac" />
-<img width="1920" height="1080" alt="Screenshot 2026-12-05 114603" src="https://github.com/user-attachments/assets/530905c6-bf11-461b-9de7-7c2a6f2be798" />
-
